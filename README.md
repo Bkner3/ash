@@ -1,2 +1,2 @@
 # ash
-A programing language build in bash.
+A language like brainf*ck.
