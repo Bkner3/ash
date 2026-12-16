@@ -1,17 +1,21 @@
 
 version="0.0.01"
-
-if [[ "$1" == "-r" || "$1" == "--run" ]]; then
-    FILE="$2"
-
-elif [[ "$1" == "-v" || "$1" == "--version" ]]; then
-    echo "B/ASH $version"
-    exit 0
-
-else
-    echo "Usage: bash main.sh -r <file>"
-    exit 1
-fi
+case "$1" in
+    -r|--run)
+        FILE="$2"
+        ;;
+    -v|--version)
+        echo "B/ASH $version"
+        exit 0
+        ;;
+    -s|--shell)
+        echo "I don't have a shell yet, but you can use the -r option to run a file."
+        ;;
+    *)
+        echo "Usage: bash main.sh -r <file>"
+        exit 1
+        ;;
+esac
 
 if [[ ! -f "$FILE" ]]; then
     echo "Error: File not found"
@@ -33,6 +37,9 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
         CHAR="${LINE:$i:1}"
 
         case "$CHAR" in 
+            "#")
+                break
+                ;;
             ">")
                 ((TOKEN++))
                 if (( TOKEN >= ${#BLOCK[@]} )); then
@@ -52,10 +59,17 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
                 ((BLOCK[TOKEN]--))
                 ;;
             "!")
+            echo -en "\\x$(printf '%02x' "${BLOCK[$TOKEN]}")"
                 ;;
             "=")
+                echo "${BLOCK[$TOKEN]}"
                 ;;
             "^")
+                echo
+                ;;
+            ",")
+                read -n 1 INPUT
+                BLOCK[$TOKEN]=$(printf '%d' "'$INPUT")
                 ;;
             "*")
                 ;;
@@ -75,22 +89,24 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
                 ;;
             
         esac
-    echo "CHAR $CHAR; BLOCK:  ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
+    #echo "CHAR $CHAR; BLOCK:  ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
 
     done
 
     ((PC++))
 
 done
+echo 
 
 
 # > go to the next block ç
 # < go to the previous block ç
-# + adds one to the block 
-# - subtracts one to the block
-# ! the ASCII prints on the screen the block
-# = prints the nunber in the block
-# ^ prints a new line
+# + adds one to the block ç
+# - subtracts one to the block ç
+# ! the ASCII prints on the screen the block ç
+# = prints the nunber in the block ç
+# ^ prints a new line ç
+# , recives user input and puts it in the block  
 # * declares a functions
 # . executes a function correspondent to the number in the block 
 # [ starts a loop
