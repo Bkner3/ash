@@ -1,2 +1,16 @@
+
+
 # ash
-A language like brainf*ck.
+### A language like brainf\*ck.
+
+## Commands
+
+| Command | Description |
+|:---:|---|
+| `>` | Goes to the next memory block. |
+| `<` | Goes to the previous memory block. |
+| `+` | Increments the value stored in the current memory block by 1. |
+| `,` | Reads one character from the user input and stores its value in the current memory block. |
+| `!` | Prints the ASCII character corresponding to the value stored in the current memory block. |
+| `^` | Prints a new line. |
+
