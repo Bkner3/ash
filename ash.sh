@@ -1,4 +1,4 @@
-
+#/bin/bash
 version="0.0.01"
 case "$1" in
     -r|--run)
@@ -24,18 +24,15 @@ fi
 
 SOURCE_CODE=$(cat "$FILE")
 
-PC=0
-BLOCK=(0)
-TOKEN=0
+execute_line() {
 
-while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
-
-    LINE=$(echo "$SOURCE_CODE" | sed -n "$((PC + 1))p")
+    local LINE="$1"
+    local LOOP_ID1=false
 
     for ((i=0; i<${#LINE}; i++)); do
         VALUE=${BLOCK[$TOKEN]}
         CHAR="${LINE:$i:1}"
-
+        #echo "CHAR= $CHAR" 
         case "$CHAR" in 
             "#")
                 break
@@ -47,7 +44,6 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
                 fi
                 ;;     
             "<")
-                ((TOKEN--))
                 if (( TOKEN > 0 )); then
                     ((TOKEN--))
                 fi
@@ -80,8 +76,28 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
             "]")
                 ;;
             "(")
+                LOOP_STACK+=("$TOKEN")
+                REPEAT_N="${BLOCK[$TOKEN]}"
+                REPEAT=""
+                ((BLOCK[TOKEN] = 0))
+                for ((j=i+1; j<${#LINE}; j++)); do
+                    LOOP_CHAR="${LINE:$j:1}"
+
+                    if [[ "$LOOP_CHAR" == ")" ]]; then
+                        break
+                    fi
+
+                    REPEAT+="$LOOP_CHAR"
+                done
+
+                for ((k=0; k<REPEAT_N; k++)); do
+                    execute_line "$REPEAT"
+                done
+
+                i=$j
                 ;;
             ")")
+                return
                 ;;
             "{")
                 ;;
@@ -90,15 +106,26 @@ while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
             
         esac
     #echo "CHAR $CHAR; BLOCK:  ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
-
+    #echo "TOKEN= $TOKEN | BLOCK= (${BLOCK[*]})"
     done
+}
 
+main() {
+PC=0
+BLOCK=(0)
+TOKEN=0
+LOOP_STACK=()
+while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
+
+    LINE=$(echo "$SOURCE_CODE" | sed -n "$((PC + 1))p")
+    execute_line $LINE
     ((PC++))
 
 done
 echo 
+}
 
-
+main
 # > go to the next block ç
 # < go to the previous block ç
 # + adds one to the block ç
@@ -109,7 +136,6 @@ echo
 # , recives user input and puts it in the block  
 # * declares a functions
 # . executes a function correspondent to the number in the block 
-# [ starts a loop
-# ] ends a loop
+# [] starts a loop
 # () do the commands inside the nunbem of times of the  block
 # {} executes what is inside if the number in the block is bigger that 0

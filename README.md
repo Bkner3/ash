@@ -13,4 +13,5 @@
 | `,` | Reads one character from the user input and stores its value in the current memory block. |
 | `!` | Prints the ASCII character corresponding to the value stored in the current memory block. |
 | `^` | Prints a new line. |
-
+| `(` | 	Starts a loop that repeats as many times as the value stored in the current memory block, then resets that value to 0. |
+| `)` | Ends the loop. | 
