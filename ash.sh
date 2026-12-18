@@ -28,6 +28,11 @@ execute_line() {
 
     local LINE="$1"
     local LOOP_ID1=false
+    local FUNCTION=false
+    local i j k
+    local CHAR
+    local CHAR_F
+    
 
     for ((i=0; i<${#LINE}; i++)); do
         VALUE=${BLOCK[$TOKEN]}
@@ -68,15 +73,31 @@ execute_line() {
                 BLOCK[$TOKEN]=$(printf '%d' "'$INPUT")
                 ;;
             "*")
+                if [[ "$FUNCTION" = false ]]; then
+                    TMP=""
+                    for ((f=i+1; f<${#LINE}; f++)); do
+                        CHAR_F="${LINE:$f:1}"
+                        if [[ "$CHAR_F" == "*" ]]; then
+                            i=$f
+                            break
+                        else
+                            TMP+="$CHAR_F"
+                        fi
+                    done
+                    FUNCTION_LIST_CODE+=("$TMP")
+                else
+                    FUNCTION=false
+                fi
                 ;;
+
             ".")
+                execute_line "${FUNCTION_LIST_CODE[${BLOCK[$TOKEN]}]}"
                 ;;
             "[")
                 ;;
             "]")
                 ;;
             "(")
-                LOOP_STACK+=("$TOKEN")
                 REPEAT_N="${BLOCK[$TOKEN]}"
                 REPEAT=""
                 ((BLOCK[TOKEN] = 0))
@@ -105,7 +126,7 @@ execute_line() {
                 ;;
             
         esac
-    #echo "CHAR $CHAR; BLOCK:  ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
+    echo "CHAR $CHAR; BLOCK:  ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
     #echo "TOKEN= $TOKEN | BLOCK= (${BLOCK[*]})"
     done
 }
@@ -115,6 +136,9 @@ PC=0
 BLOCK=(0)
 TOKEN=0
 LOOP_STACK=()
+FUNCTION_LIST_PC=()
+FUNCTION_LIST_I=()
+FUNCTION_LIST_CODE=()
 while (( PC < $(echo "$SOURCE_CODE" | wc -l) )); do
 
     LINE=$(echo "$SOURCE_CODE" | sed -n "$((PC + 1))p")
