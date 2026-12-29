@@ -1,7 +1,7 @@
 
 #!/bin/bash
 
-version="0.0.01"
+version="0.5"
 
 while getopts "r:d:vs" opt; do
     case "$opt" in
@@ -14,7 +14,7 @@ while getopts "r:d:vs" opt; do
             DEBUG=true
             ;;
         v)
-            echo "B/ASH $version"
+            echo "ASH $version"
             exit 0
             ;;
         s)
