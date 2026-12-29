@@ -24,6 +24,7 @@ So ASH haves commands and the list is bellow.
 | `; `| Reads various character from the user input and stores they values block by block. |  
 | `!` | Prints the ASCII character corresponding to the value stored in the current memory block. |
 | `^` | Prints a new line. |
+| `=` | Prints the value in the block |
 | `(` | 	Starts a loop that repeats as many times as the value stored in the current memory block, then resets that value to 0. |
 | `)` | Ends the loop. | 
 
@@ -34,6 +35,9 @@ First thing first calm down the list of inputs is bellow.
 |:---:|---|
 | `-r`| RUNS A ASH FILE |
 | `-v`| SHOWS THE VERSION | 
+
+## I DID WANT TO CODE AND I LIKE TO TEST THIS!!!
+IF you only want to test ash do on your terminal `./ash.sh -r runme.ash`.
 
 
 ## ._.
