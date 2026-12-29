@@ -3,23 +3,29 @@
 
 version="0.0.01"
 
-case "$1" in
-    -r|--run)
-        FILE="$2"
-        ;;
-    -v|--version)
-        echo "B/ASH $version"
-        exit 0
-        ;;
-    -s|--shell)
-        echo "I don't have a shell yet, but you can use the -r option to run a file."
-        exit 0
-        ;;
-    *)
-        echo "Usage: bash main.sh -r <file>"
-        exit 1
-        ;;
-esac
+while getopts "r:d:vs" opt; do
+    case "$opt" in
+        r)
+            FILE="$OPTARG"
+            ;;
+        d)
+
+            FILE="$OPTARG"
+            DEBUG=true
+            ;;
+        v)
+            echo "B/ASH $version"
+            exit 0
+            ;;
+        s)
+            echo "I don't have a shell yet, but you can use the -r option to run a file."
+            exit 0
+            ;;
+        *)
+            FILE="$OPTARG"
+            ;;
+    esac
+done
 
 if [[ ! -f "$FILE" ]]; then
     echo "Error: File not found"
@@ -72,7 +78,8 @@ execute_line() {
                 ;;
 
             "!")
-                printf "\\x%02x" "${BLOCK[$TOKEN]}"
+                printf "\\$(printf '%03o' "${BLOCK[$TOKEN]}")"
+
                 ;;
 
             "=")
@@ -87,7 +94,14 @@ execute_line() {
                 read -n 1 INPUT
                 BLOCK[$TOKEN]=$(printf '%d' "'$INPUT")
                 ;;
+            ";")
+                read -r INPUT_k
 
+                for ((c=0; c<${#INPUT_k}; c++)); do
+                    CHAR_k="${INPUT_k:$c:1}"
+                    BLOCK[$((TOKEN+c))]=$(printf '%d' "'$CHAR_k")
+                done
+                ;;
             "*")
                 if [[ "$FUNCTION" == false ]]; then
                     TMP=""
@@ -111,7 +125,10 @@ execute_line() {
             ".")
                 execute_line "${FUNCTION_LIST_CODE[${BLOCK[$TOKEN]}]}"
                 ;;
-
+            "'")
+                GO_TO_BLOCK="${BLOCK[$TOKEN]}"
+                BLOCK[$TOKEN]="${BLOCK[$GO_TO_BLOCK]}"
+                ;;
             "[")
                 ;;
 
@@ -146,14 +163,9 @@ execute_line() {
 
                 done
 
-                echo "INÍCIO DO LOOP: REPEAT_N=$REPEAT_N"
-
                 for ((k=0; k<REPEAT_N; k++)); do
-                    echo "REPETIÇÃO: $((k+1))/$REPEAT_N"
                     execute_line "$REPEAT"
                 done
-
-                echo "FIM DO LOOP"
 
                 i=$j
                 ;;
@@ -170,7 +182,12 @@ execute_line() {
 
         esac
 
-        echo "CHAR $CHAR; BLOCK: ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
+        VALUE=${BLOCK[$TOKEN]}
+        CHAR="${LINE:$i:1}"
+
+        if [[ "$DEBUG" == true ]]; then
+            echo "CHAR $CHAR; BLOCK: ${BLOCK[@]}; TOKEN: $TOKEN; VALUE: $VALUE"
+        fi
 
     done
 }
@@ -208,6 +225,7 @@ main
 # = prints the number in the block
 # ^ prints a new line
 # , receives user input
+# ' go to the indicated block and copy the value to the current block
 # * declares a function
 # . executes a function
 # [] starts a loop
